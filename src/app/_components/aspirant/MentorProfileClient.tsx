@@ -11,20 +11,43 @@ interface MentorProfileClientProps {
 const MentorProfileClient: React.FC<MentorProfileClientProps> = ({ id }) => {
     const { data, isLoading, error } = api.mentorsData.getProfileDetailsById.useQuery({ id });
 
+    console.log("🔍 MentorProfileClient Debug:", {
+        id: id,
+        isLoading: isLoading,
+        hasError: !!error,
+        errorMessage: error?.message,
+        errorData: error?.data,
+        data: data
+    });
+
     if (isLoading) {
         return <LoaderComponent />;
     }
 
     if (error) {
+        console.error("❌ MENTOR PROFILE ERROR:", error);
         return (
-            <p className="text-red-500 text-center mt-4">
-                Error loading mentor profile. Please try again later.
-            </p>
+            <div className="text-center text-red-500 p-8">
+                <h2 className="text-xl font-bold mb-4">Error Loading Mentor Profile</h2>
+                <p className="mb-2">Error: {error.message}</p>
+                <p className="text-sm text-gray-400">Mentor ID: {id}</p>
+                <button 
+                    onClick={() => window.location.reload()}
+                    className="mt-4 px-4 py-2 bg-purple-600 text-white rounded"
+                >
+                    Try Again
+                </button>
+            </div>
         );
     }
 
     if (!data?.profileData) {
-        return <p className="text-gray-500 text-center mt-4">Mentor profile not found.</p>;
+        return (
+            <div className="text-center text-gray-500 p-8">
+                <h2 className="text-xl font-bold mb-4">Mentor Profile Not Found</h2>
+                <p>No mentor found with ID: {id}</p>
+            </div>
+        );
     }
 
     const { user, mainWork, createdAt, description, hashtags, followedByMe } = data.profileData;

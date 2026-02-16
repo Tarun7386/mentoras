@@ -167,10 +167,30 @@ export const mentorsRouter = createTRPCRouter({
                     }
                 }
             });
+            
 
             if (!profile) {
-                throw new Error("Profile not found.");
+                console.error("❌ No mentor found with ID:", id);
+                
+                // Check if user exists but is not a mentor
+                const user = await ctx.db.user.findUnique({
+                    where: { id: id },
+                    select: { name: true, role: true }
+                });
+
+                if (user) {
+                    console.log("🔍 User found but role is:", user.role);
+                    throw new Error(`User "${user.name}" is not a mentor. Their role is: ${user.role}`);
+                } else {
+                    throw new Error("User not found");
+                }
             }
+
+            console.log("✅ Mentor profile found:", {
+                mentorId: profile.id,
+                userName: profile.user.name,
+                mainWork: profile.mainWork
+            });
 
             const followedByMe = profile.MentorFollower.length > 0;
 

@@ -112,12 +112,47 @@ export const engagementsRouter = createTRPCRouter({
         .mutation(async ({ ctx, input }) => {
             try {
                 // Check if the user is already following the mentor
+                console.log("🔍 Follow toggle attempt:", {
+                mentorId: input.mentorId,
+                userId: ctx.session.user.id,
+                userEmail: ctx.session.user.email
+            });
+
+            const mentor = await ctx.db.mentor.findUnique({
+                where: { id: input.mentorId },
+                select: { 
+                    id: true, 
+                    user: { 
+                        select: { name: true, email: true } 
+                    } 
+                }
+            });
+
+            if (!mentor) {
+                console.error("❌ Mentor not found:", input.mentorId);
+                
+                // Check if it's a User ID instead
+                const mentorByUserId = await ctx.db.mentor.findFirst({
+                    where: { userId: input.mentorId },
+                    select: { id: true }
+                });
+
+                if (mentorByUserId) {
+                    throw new Error(`Invalid mentor ID. Use mentor ID "${mentorByUserId.id}" instead of user ID "${input.mentorId}"`);
+                } else {
+                    throw new Error("Mentor not found. This user may not be a mentor.");
+                }
+            }
+
                 const existingFollow = await ctx.db.mentorFollower.findFirst({
                     where: {
                         mentorId: input.mentorId,
                         userId: ctx.session.user.id,
                     },
                 });
+
+
+                console.log("🔍 Existing follow record:", !!existingFollow);
 
                 // If the follow already exists, delete it (unfollow)
                 if (existingFollow) {
@@ -126,10 +161,14 @@ export const engagementsRouter = createTRPCRouter({
                             id: existingFollow.id,
                         },
                     });
+                    console.log("✅ Unfollowed successfully");
 
                     return {
-                        message: "Unfollowed successfully!",
-                    };
+                    success: true,
+                    action: "unfollowed",
+                    message: "Unfollowed successfully!",
+                    mentorName: mentor.user.name
+                };
                 }
 
                 // If the follow doesn't exist, create a new follow
@@ -140,9 +179,13 @@ export const engagementsRouter = createTRPCRouter({
                     },
                 });
 
+                console.log("✅ Followed successfully:", newFollow.id);
                 return {
+                    success: true,
+                    action: "followed", 
                     message: "Followed successfully!",
                     follow: newFollow,
+                    mentorName: mentor.user.name
                 };
             } catch (error) {
                 console.error("Error toggling follow:", error);

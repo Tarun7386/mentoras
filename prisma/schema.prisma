@@ -159,23 +159,54 @@ model Like {
     @@index([insightId])
 }
 
+// model Challenge {
+//     id           String                   @id @default(cuid())
+//     title        String
+//     description  String
+//     mentor       Mentor                   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+//     mentorId     String
+//     durationDays Int
+//     participants ChallengeParticipation[]
+//     user         User?                    @relation(fields: [userId], references: [id])
+//     userId       String?
+
+//     createdAt DateTime @default(now())
+//     updatedAt DateTime @updatedAt
+
+//     @@index([mentorId])
+//     @@index([userId])
+// }
+
+
 model Challenge {
-    id           String                   @id @default(cuid())
-    title        String
-    description  String
-    mentor       Mentor                   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
-    mentorId     String
-    durationDays Int
-    participants ChallengeParticipation[]
-    user         User?                    @relation(fields: [userId], references: [id])
-    userId       String?
+  id              String                   @id @default(cuid())
+  title           String
+  description     String
+  durationDays    Int
+  category        String                   @default("General")
+  difficulty      String                   @default("Medium") // Easy, Medium, Hard
+  isActive        Boolean                  @default(true)
+  createdBy       String
+  tags            Json                     @default("[]") // Store as JSON array
+  completionRate  Int?                     @default(0)
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  mentorId        String
+  mentor          Mentor                   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
 
-    @@index([mentorId])
-    @@index([userId])
+  participants    ChallengeParticipation[]
+  user            User?                    @relation(fields: [userId], references: [id])
+  userId          String?
+
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  @@index([mentorId])
+  @@index([userId])
+  @@index([category])
+  @@index([difficulty])
 }
+
+
 
 model ChallengeParticipation {
     id          String    @id @default(cuid())

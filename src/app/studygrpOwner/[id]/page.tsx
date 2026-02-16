@@ -14,7 +14,7 @@ function GroupOwnerProfile() {
         
     const params = useParams();
     const id = params?.id as string; // Explicitly cast to string
-
+            
     const { data, isLoading, error } = api.profileData.getRole.useQuery({ ownerId: id });
     const { data: profile, isLoading: loading, error: profileError } = api.profileData.getAspirantProfile.useQuery({ id });
     const {data:mentorId} = api.mentorsData.getMentorId.useQuery({ userId:id });

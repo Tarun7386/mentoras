@@ -11,7 +11,7 @@ function ShareButton({ url }: { url: string }) {
             onClick={() => console.log("Shared successfully!")}
         >
             <button
-                className="flex justify-center items-center text-blue-400 bg-blue-900/20 
+                className="flex justify-center items-center text-blue-400  
                 rounded-md py-2 px-3 text-xs hover:bg-blue-900/30 transition"
             >
                 <svg
