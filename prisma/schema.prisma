@@ -3,9 +3,7 @@ generator client {
 }
 
 datasource db {
-    provider  = "postgresql"
-    url       = env("DATABASE_URL")
-    directUrl = env("DIRECT_URL")
+    provider = "postgresql"
 }
 
 model User {
@@ -31,26 +29,28 @@ model User {
     Aspirant               Aspirant[]
     ChallengeParticipation ChallengeParticipation[]
 
-    createdAt      DateTime         @default(now())
-    updatedAt      DateTime         @updatedAt
-    MentorFollower MentorFollower[]
-    Alumni         Alumni[]
+    createdAt            DateTime              @default(now())
+    updatedAt            DateTime              @updatedAt
+    MentorFollower       MentorFollower[]
+    Alumni               Alumni[]
+    challengeSubmissions ChallengeSubmission[] @relation("UserSubmissions")
 
     @@index([email])
 }
 
 model Mentor {
-    id                 String               @id @default(cuid())
-    user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+    id                 String                @id @default(cuid())
+    user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
     userId             String
     mainWork           String
     description        String
     introVideo         String?
-    hashtags           Hashtag[]            @relation("MentorHashtags")
+    hashtags           Hashtag[]             @relation("MentorHashtags")
     insights           Insight[]
     challenges         Challenge[]
     stories            Story[]
     BookRecommendation BookRecommendation[]
+    scoredSubmissions  ChallengeSubmission[] @relation("MentorScored")
 
     createdAt      DateTime         @default(now())
     updatedAt      DateTime         @updatedAt
@@ -75,15 +75,15 @@ model Aspirant {
 }
 
 model Alumni {
-    id          String @id @default(cuid())
-    user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-    userId      String
-    collegeName String
-    degree      String
-    description String
-    sessionCost Int
+    id             String @id @default(cuid())
+    user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId         String
+    collegeName    String
+    degree         String
+    description    String
+    sessionCost    Int
     whatsappNumber String
-    
+
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
@@ -159,67 +159,49 @@ model Like {
     @@index([insightId])
 }
 
-// model Challenge {
-//     id           String                   @id @default(cuid())
-//     title        String
-//     description  String
-//     mentor       Mentor                   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
-//     mentorId     String
-//     durationDays Int
-//     participants ChallengeParticipation[]
-//     user         User?                    @relation(fields: [userId], references: [id])
-//     userId       String?
-
-//     createdAt DateTime @default(now())
-//     updatedAt DateTime @updatedAt
-
-//     @@index([mentorId])
-//     @@index([userId])
-// }
-
-
 model Challenge {
-  id              String                   @id @default(cuid())
-  title           String
-  description     String
-  durationDays    Int
-  category        String                   @default("General")
-  difficulty      String                   @default("Medium") // Easy, Medium, Hard
-  isActive        Boolean                  @default(true)
-  createdBy       String
-  tags            Json                     @default("[]") // Store as JSON array
-  completionRate  Int?                     @default(0)
+    id             String  @id @default(cuid())
+    title          String
+    description    String
+    durationDays   Int
+    category       String  @default("General")
+    difficulty     String  @default("Medium") // Easy, Medium, Hard
+    isActive       Boolean @default(true)
+    createdBy      String
+    tags           Json    @default("[]") // Store as JSON array
+    completionRate Int?    @default(0)
 
-  mentorId        String
-  mentor          Mentor                   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+    mentorId String
+    mentor   Mentor @relation(fields: [mentorId], references: [id], onDelete: Cascade)
 
-  participants    ChallengeParticipation[]
-  user            User?                    @relation(fields: [userId], references: [id])
-  userId          String?
+    participants ChallengeParticipation[]
+    submissions  ChallengeSubmission[]
+    user         User?                    @relation(fields: [userId], references: [id])
+    userId       String?
 
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@index([mentorId])
-  @@index([userId])
-  @@index([category])
-  @@index([difficulty])
+    @@index([mentorId])
+    @@index([userId])
+    @@index([category])
+    @@index([difficulty])
 }
 
-
-
 model ChallengeParticipation {
-    id          String    @id @default(cuid())
-    user        User      @relation(fields: [userId], references: [id])
+    id          String                @id @default(cuid())
+    user        User                  @relation(fields: [userId], references: [id])
     userId      String
-    challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    challenge   Challenge             @relation(fields: [challengeId], references: [id], onDelete: Cascade)
     challengeId String
     startDate   DateTime
     quitDate    DateTime?
     checkins    Checkin[]
-    maxStreak   Int       @default(0)
-    isSuccess   Boolean   @default(false)
-    aspirant    Aspirant? @relation(fields: [aspirantId], references: [id])
+    submissions ChallengeSubmission[]
+    maxStreak   Int                   @default(0)
+    isSuccess   Boolean               @default(false)
+    score       Int? // Mentor's score (0-100)
+    aspirant    Aspirant?             @relation(fields: [aspirantId], references: [id])
     aspirantId  String?
 
     createdAt DateTime @default(now())
@@ -227,6 +209,30 @@ model ChallengeParticipation {
 
     @@unique([userId, challengeId])
     @@index([aspirantId])
+}
+
+model ChallengeSubmission {
+    id               String                 @id @default(cuid())
+    participation    ChallengeParticipation @relation(fields: [participationId], references: [id], onDelete: Cascade)
+    participationId  String
+    challenge        Challenge              @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+    challengeId      String
+    submittedBy      User                   @relation("UserSubmissions", fields: [userId], references: [id], onDelete: Cascade)
+    userId           String
+    solutionText     String?                @db.Text
+    solutionImageUrl String?
+    score            Int? // 0-100 percentage
+    scoredBy         Mentor?                @relation("MentorScored", fields: [mentorId], references: [id])
+    mentorId         String?
+    scoredAt         DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([participationId])
+    @@index([challengeId])
+    @@index([userId])
+    @@index([mentorId])
 }
 
 model Checkin {

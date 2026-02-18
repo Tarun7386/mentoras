@@ -216,8 +216,6 @@
 //     };
 //   }, []);
 
- 
-
 // return (
 //     <header className="left-0 right-0 top-0 z-50 border-b border-purple-500/20 bg-gradient-to-r from-gray-900 via-[#300171] to-slate-900">
 //       <ToastContainer />
@@ -248,17 +246,16 @@
 //               </svg>
 //             </button>
 //           </div>
-          
-          
+
 //             <div className="flex items-center justify-center gap-2 sm:gap-4 ">
-             
+
 //               <button
 //                 onClick={() => setIsStreakModalOpen(true)}
-//                 className="group flex items-center gap-2 rounded-lg border-2 border-yellow-500/30 
-//     bg-gradient-to-r from-yellow-500/20 to-yellow-500/20 px-1 py-1.5 
-//     text-gray-200 transition-all duration-300 
-//     hover:border-yellow-500/50 hover:from-yellow-500/20 hover:to-purple-500/20 
-//     hover:text-white hover:shadow-lg hover:shadow-yellow-500/20 
+//                 className="group flex items-center gap-2 rounded-lg border-2 border-yellow-500/30
+//     bg-gradient-to-r from-yellow-500/20 to-yellow-500/20 px-1 py-1.5
+//     text-gray-200 transition-all duration-300
+//     hover:border-yellow-500/50 hover:from-yellow-500/20 hover:to-purple-500/20
+//     hover:text-white hover:shadow-lg hover:shadow-yellow-500/20
 //     active:scale-95 sm:px-4"
 //               >
 //                 <svg
@@ -281,7 +278,7 @@
 //               <Link href="/role" className="bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-center text-xl font-bold text-transparent sm:text-2xl">
 //               Mentoras
 //             </Link>
-             
+
 //               {/* Streak Modal */}
 //               {isStreakModalOpen && (
 //                 <>
@@ -356,7 +353,7 @@
 //                 </>
 //               )}
 //             </div>
-            
+
 //           {/* Right Section - Search & Profile */}
 //           <div className="flex items-center  sm:gap-2">
 //             <div className="relative" ref={searchRef}>
@@ -428,7 +425,7 @@
 //                 <>
 //                   <button
 //                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-//                     className="flex items-center  rounded-xl p-1 
+//                     className="flex items-center  rounded-xl p-1
 //           sm:gap-1 sm:p-1.5 transition-all hover:border-purple-500/40"
 //                   >
 //                     <Image
@@ -440,15 +437,15 @@
 //                     />
 //                   </button>
 //                   {/* {isDropdownOpen && (
-//                                 <div className="absolute right-0 mt-2 w-48 py-2 bg-black/50 backdrop-blur-sm 
+//                                 <div className="absolute right-0 mt-2 w-48 py-2 bg-black/50 backdrop-blur-sm
 //                                     rounded-xl border border-purple-500/20 shadow-xl"> */}
 //                   {/* <button onClick={() => router.push("/home/aspirant/profile")}
-//                                         className="w-full px-4 py-2 text-left text-sm text-gray-300 
+//                                         className="w-full px-4 py-2 text-left text-sm text-gray-300
 //                                             hover:bg-purple-500/20">
 //                                         Profile
 //                                     </button> */}
 //                   {/* <button onClick={() => signOut()}
-//                                         className="w-full px-4 py-2 text-left text-sm text-gray-300 
+//                                         className="w-full px-4 py-2 text-left text-sm text-gray-300
 //                                             hover:bg-purple-500/20">
 //                                         Sign out
 //                                     </button> */}
@@ -459,7 +456,7 @@
 //                 <button
 //                 onClick={() => void signIn("google", { callbackUrl: "/role" })}
 //                 className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-700
-//                   px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm text-white 
+//                   px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm text-white
 //                   transition-all hover:from-blue-700 hover:to-blue-800"
 //               >
 //                 Sign in
@@ -521,7 +518,6 @@
 
 // export default Nav;
 
-
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -549,7 +545,7 @@ const Nav = () => {
   // Get user role to conditionally show streak
   const { data: userRole } = api.profileData.getRole.useQuery(
     { ownerId: undefined },
-    { enabled: !!session?.user }
+    { enabled: !!session?.user },
   );
 
   const navigationItemsForAspirant = useMemo(
@@ -575,25 +571,6 @@ const Nav = () => {
         ),
       },
       {
-        href: "/study-groups",
-        label: "Study Groups",
-        icon: (
-          <svg
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-            />
-          </svg>
-        ),
-      },
-      {
         href: "/challenges",
         label: "My Challenges",
         icon: (
@@ -608,25 +585,6 @@ const Nav = () => {
               strokeLinejoin="round"
               strokeWidth={2}
               d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-            />
-          </svg>
-        ),
-      },
-      {
-        href: "/following",
-        label: "Following",
-        icon: (
-          <svg
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
             />
           </svg>
         ),
@@ -713,13 +671,11 @@ const Nav = () => {
   const navigationItemsForMentors = useMemo(
     () =>
       navigationItemsForAspirant.filter(
-        (item) =>
-          item.href !== "/study-groups" &&
-          item.href !== "/following" &&
-          item.href !== "/bookmarks",
+        (item) => item.label === "Home" || item.label === "About",
       ),
     [navigationItemsForAspirant],
   );
+  const navigationItemsForAlumni = navigationItemsForMentors;
   const [navigationItems, setNavigationItems] = useState(
     navigationItemsForAspirant,
   );
@@ -727,10 +683,17 @@ const Nav = () => {
   useEffect(() => {
     if (pathName.startsWith("/home/mentor")) {
       setNavigationItems(navigationItemsForMentors);
+    } else if (pathName.startsWith("/home/alumni")) {
+      setNavigationItems(navigationItemsForAlumni);
     } else {
       setNavigationItems(navigationItemsForAspirant);
     }
-  }, [pathName, navigationItemsForAspirant, navigationItemsForMentors]);
+  }, [
+    pathName,
+    navigationItemsForAspirant,
+    navigationItemsForMentors,
+    navigationItemsForAlumni,
+  ]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -751,10 +714,10 @@ const Nav = () => {
   return (
     <header className="left-0 right-0 top-0 z-50 border-b border-purple-500/20 bg-gradient-to-r from-gray-900 via-[#300171] to-slate-900">
       <ToastContainer />
-      <div className="px-4 ">
+      <div className="px-4">
         <nav className="flex h-16 items-center justify-between">
           {/* Left Section - Menu & Logo */}
-          <div className="flex items-center" >
+          <div className="flex items-center">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               className="rounded-md p-2 text-gray-400 hover:bg-purple-500/20 hover:text-white focus:outline-none"
@@ -778,19 +741,14 @@ const Nav = () => {
               </svg>
             </button>
           </div>
-          
+
           {/* Center Section - Streak Button and Logo */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 ">
+          <div className="flex items-center justify-center gap-2 sm:gap-4">
             {/* Conditional Streak Button - Only show for aspirants */}
             {userRole?.role === "ASPIRANT" && (
               <button
                 onClick={() => setIsStreakModalOpen(true)}
-                className="group flex items-center gap-2 rounded-lg border-2 border-yellow-500/30 
-                  bg-gradient-to-r from-yellow-500/20 to-yellow-500/20 px-1 py-1.5 
-                  text-gray-200 transition-all duration-300 
-                  hover:border-yellow-500/50 hover:from-yellow-500/20 hover:to-purple-500/20 
-                  hover:text-white hover:shadow-lg hover:shadow-yellow-500/20 
-                  active:scale-95 sm:px-4"
+                className="group flex items-center gap-2 rounded-lg border-2 border-yellow-500/30 bg-gradient-to-r from-yellow-500/20 to-yellow-500/20 px-1 py-1.5 text-gray-200 transition-all duration-300 hover:border-yellow-500/50 hover:from-yellow-500/20 hover:to-purple-500/20 hover:text-white hover:shadow-lg hover:shadow-yellow-500/20 active:scale-95 sm:px-4"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -806,15 +764,18 @@ const Nav = () => {
                     d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
                   />
                 </svg>
-                <StreakDisplay/>
+                <StreakDisplay />
               </button>
             )}
 
             {/* Logo */}
-            <Link href="/role" className="bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-center text-xl font-bold text-transparent sm:text-2xl">
+            <Link
+              href="/role"
+              className="bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-center text-xl font-bold text-transparent sm:text-2xl"
+            >
               Mentoras
             </Link>
-             
+
             {/* Streak Modal */}
             {isStreakModalOpen && (
               <>
@@ -861,7 +822,8 @@ const Nav = () => {
                             1
                           </span>
                           <p className="text-gray-300">
-                            Earn 2 streak points daily by completing tasks in the study group.
+                            Earn 2 streak points daily by completing tasks in
+                            the study group.
                           </p>
                         </div>
 
@@ -870,7 +832,8 @@ const Nav = () => {
                             2
                           </span>
                           <p className="text-gray-300">
-                            Earn an extra streak point for completing more than one task in a day.
+                            Earn an extra streak point for completing more than
+                            one task in a day.
                           </p>
                         </div>
 
@@ -889,9 +852,9 @@ const Nav = () => {
               </>
             )}
           </div>
-            
+
           {/* Right Section - Search & Profile */}
-          <div className="flex items-center  sm:gap-2">
+          <div className="flex items-center sm:gap-2">
             <div className="relative" ref={searchRef}>
               {!isSearchOpen ? (
                 <button
@@ -913,7 +876,7 @@ const Nav = () => {
                   </svg>
                 </button>
               ) : (
-                <div className="absolute right-0 top-1/2 flex w-72 -translate-y-1/2 items-center  rounded-xl border border-purple-500/20 bg-black/50 px-4 py-2 backdrop-blur-sm sm:w-96">
+                <div className="absolute right-0 top-1/2 flex w-72 -translate-y-1/2 items-center rounded-xl border border-purple-500/20 bg-black/50 px-4 py-2 backdrop-blur-sm sm:w-96">
                   <svg
                     className="h-5 w-5 flex-shrink-0 text-purple-400"
                     fill="none"
@@ -960,8 +923,7 @@ const Nav = () => {
                 <>
                   <button
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="flex items-center  rounded-xl p-1 
-                      sm:gap-1 sm:p-1.5 transition-all hover:border-purple-500/40"
+                    className="flex items-center rounded-xl p-1 transition-all hover:border-purple-500/40 sm:gap-1 sm:p-1.5"
                   >
                     <Image
                       width={32}
@@ -974,10 +936,10 @@ const Nav = () => {
                 </>
               ) : (
                 <button
-                  onClick={() => void signIn("google", { callbackUrl: "/role" })}
-                  className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-700
-                    px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm text-white 
-                    transition-all hover:from-blue-700 hover:to-blue-800"
+                  onClick={() =>
+                    void signIn("google", { callbackUrl: "/role" })
+                  }
+                  className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-700 px-2.5 py-1.5 text-xs text-white transition-all hover:from-blue-700 hover:to-blue-800 sm:px-4 sm:py-2 sm:text-sm"
                 >
                   Sign in
                 </button>
