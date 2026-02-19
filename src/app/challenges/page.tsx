@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { toast, ToastContainer } from "react-toastify";
 import type EditorJS from "@editorjs/editorjs";
+import Image from "next/image";
 import {
   Plus,
   Target,
@@ -421,12 +422,15 @@ const SubmitSolutionModal = ({
           {imageUrl && (
             <div className="rounded-lg border border-purple-500/20 bg-black/30 p-4">
               <p className="mb-2 text-sm text-gray-400">Preview:</p>
-              <img
-                src={imageUrl}
-                alt="Preview"
-                className="h-48 w-full rounded-lg object-cover"
-                onError={() => toast.error("Invalid image URL")}
-              />
+              <div className="relative h-48 w-full">
+                <Image
+                  src={imageUrl}
+                  alt="Preview"
+                  fill
+                  className="rounded-lg object-cover"
+                  onError={() => toast.error("Invalid image URL")}
+                />
+              </div>
             </div>
           )}
 
@@ -565,9 +569,11 @@ const LeaderboardModal = ({
                   <div className="relative h-12 w-12">
                     {entry.image ? (
                       <>
-                        <img
+                        <Image
                           src={entry.image}
                           alt={entry.name ?? "User"}
+                          width={48}
+                          height={48}
                           className="h-12 w-12 rounded-full object-cover"
                           onLoad={(_e) => {
                             console.log(
@@ -1202,7 +1208,7 @@ export default function DailyChallengesPage() {
           setSelectedChallengeId(null);
         }}
         challengeId={selectedChallengeId}
-        challenge={challenges.find((c) => c.id === selectedChallengeId) || null}
+        challenge={challenges.find((c) => c.id === selectedChallengeId) ?? null}
       />
       <LeaderboardModal
         isOpen={isLeaderboardModal}

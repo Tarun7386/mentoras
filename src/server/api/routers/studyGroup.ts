@@ -276,7 +276,12 @@ export const studyGroupRouter = createTRPCRouter({
             try {
                 const { limit, cursor, search } = input;
                 
-                const whereClause: any = {};
+                const whereClause: {
+                    OR?: Array<{
+                        title?: { contains: string; mode: 'insensitive' };
+                        description?: { contains: string; mode: 'insensitive' };
+                    }>;
+                } = {};
                 
                 if (search) {
                     whereClause.OR = [
@@ -552,8 +557,9 @@ export const studyGroupRouter = createTRPCRouter({
                 }
 
                 const { _count, members, ...group } = studyGroup;
-                const isMember = ctx.session?.user?.id ? 
-                    members.some(member => member.userId === ctx.session.user.id) : false;
+                const userId = ctx.session?.user?.id;
+                const isMember = userId ? 
+                    members.some(member => member.userId === userId) : false;
 
                 return {
                     ...group,
@@ -563,7 +569,7 @@ export const studyGroupRouter = createTRPCRouter({
                         id: member.id,
                         role: member.role,
                         user: member.user,
-                        joinedAt: member.createdAt,
+                        joinedAt: member.joinedAt,
                     })),
                 };
             } catch (error) {
@@ -592,7 +598,10 @@ export const studyGroupRouter = createTRPCRouter({
                     throw new Error("Study group not found or you don't have permission to edit it.");
                 }
 
-                const updateData: any = {};
+                const updateData: {
+                    title?: string;
+                    description?: string;
+                } = {};
                 if (input.title) updateData.title = input.title.trim();
                 if (input.description) updateData.description = input.description.trim();
 

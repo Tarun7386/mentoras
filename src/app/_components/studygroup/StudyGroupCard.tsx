@@ -568,7 +568,7 @@ const StudyGroupCard: React.FC<StudyGroupCardProps> = ({
         }
     };
 
-    const memberCount = groupStats?.membersCount || 0;
+    const memberCount = groupStats?.membersCount ?? 0;
     const isOwner = loginId === ownerId;
 
     return (
