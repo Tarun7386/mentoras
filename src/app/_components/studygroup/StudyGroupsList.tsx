@@ -1,161 +1,4 @@
-// // import { api } from "~/trpc/react";
-// // import StudyGroupCard from "./StudyGroupCard";
-// // import LoaderComponent from "../LoaderComponent";
 
-// // const StudyGroupsList = ({ ownerId }: { ownerId: string | undefined }) => {
-// //     const { data: groups, isLoading, error } = api.studyGroupRouter.getStudyGroupsByMe.useQuery({ ownerId });
-
-// //     if (error) {
-// //         return <p className="text-red-500 text-center mt-4">Error fetching study groups.</p>;
-// //     }
-
-// //     if (isLoading) {
-// //         return <LoaderComponent />
-// //     }
-
-// //     if (!groups || groups.length === 0) {
-// //         return <p className="text-gray-500 text-center mt-4">{"You haven't created any study groups yet."}</p>;
-// //     }
-
-// //     return (
-// //         <div className="max-w-2xl w-full mx-auto space-y-4 sm:space-y-6 pb-20">
-// //             {groups.map((group) => (
-// //                 <StudyGroupCard
-// //                     key={group.id}
-// //                     id={group.id}
-// //                     title={group.title}
-// //                     description={group.description}
-// //                     createdBy={group.createdBy.name}
-// //                     createdAt={group.createdAt.toLocaleDateString()}
-// //                     ownerId={group.createdById}
-// //                     isMember={group.isMember}
-// //                 />
-// //             ))}
-// //         </div>
-// //     );
-// // };
-
-// // export default StudyGroupsList;
-
-// import { api } from "~/trpc/react";
-// import StudyGroupCard from "./StudyGroupCard";
-// import LoaderComponent from "../LoaderComponent";
-// import { BookOpen, Plus } from "lucide-react";
-
-// interface StudyGroupsListProps {
-//     ownerId: string | undefined;
-//     searchQuery?: string;
-// }
-
-// const StudyGroupsList = ({ ownerId, searchQuery = "" }: StudyGroupsListProps) => {
-//     const { data: groups, isLoading, error } = api.studyGroupRouter.getStudyGroupsByMe.useQuery({ ownerId });
-
-//     if (error) {
-//         return (
-//             <div className="text-center py-16">
-//                 <div className="w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-//                     <BookOpen className="w-12 h-12 text-red-400" />
-//                 </div>
-//                 <h3 className="text-xl font-semibold text-white mb-2">Error Loading Groups</h3>
-//                 <p className="text-red-400 mb-6">Failed to fetch study groups. Please try again.</p>
-//                 <button 
-//                     onClick={() => window.location.reload()}
-//                     className="px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 
-//                         text-white font-medium rounded-lg hover:scale-105 transition-all duration-300"
-//                 >
-//                     Retry
-//                 </button>
-//             </div>
-//         );
-//     }
-
-//     if (isLoading) {
-//         return (
-//             <div className="max-w-4xl mx-auto">
-//                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-//                     {[...Array(6)].map((_, i) => (
-//                         <div key={i} className="bg-black/30 backdrop-blur-sm rounded-xl p-6 border border-purple-500/20 animate-pulse">
-//                             <div className="h-6 bg-purple-500/20 rounded mb-4"></div>
-//                             <div className="h-4 bg-purple-500/10 rounded mb-2"></div>
-//                             <div className="h-4 bg-purple-500/10 rounded mb-4 w-3/4"></div>
-//                             <div className="h-8 bg-purple-500/20 rounded"></div>
-//                         </div>
-//                     ))}
-//                 </div>
-//             </div>
-//         );
-//     }
-
-//     // Filter groups based on search query
-//     const filteredGroups = groups?.filter(group => 
-//         group.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-//         group.description.toLowerCase().includes(searchQuery.toLowerCase())
-//     ) || [];
-
-//     if (!groups || groups.length === 0) {
-//         return (
-//             <div className="text-center py-16">
-//                 <div className="w-24 h-24 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-//                     <BookOpen className="w-12 h-12 text-purple-400" />
-//                 </div>
-//                 <h3 className="text-xl font-semibold text-white mb-2">No Study Groups Yet</h3>
-//                 <p className="text-gray-400 mb-6">
-//                     You haven't created any study groups yet. Create your first group to get started!
-//                 </p>
-//                 <button className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 
-//                     text-white font-medium rounded-lg hover:scale-105 transition-all duration-300
-//                     flex items-center gap-2 mx-auto">
-//                     <Plus className="w-5 h-5" />
-//                     Create Your First Group
-//                 </button>
-//             </div>
-//         );
-//     }
-
-//     if (filteredGroups.length === 0 && searchQuery) {
-//         return (
-//             <div className="text-center py-16">
-//                 <div className="w-24 h-24 bg-gray-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-//                     <BookOpen className="w-12 h-12 text-gray-400" />
-//                 </div>
-//                 <h3 className="text-xl font-semibold text-white mb-2">No Results Found</h3>
-//                 <p className="text-gray-400 mb-6">
-//                     No study groups match your search "{searchQuery}". Try different keywords.
-//                 </p>
-//             </div>
-//         );
-//     }
-
-//     return (
-//         <div className="max-w-7xl mx-auto">
-//             {searchQuery && (
-//                 <div className="mb-6">
-//                     <p className="text-gray-300">
-//                         Found {filteredGroups.length} group{filteredGroups.length !== 1 ? 's' : ''} 
-//                         {searchQuery && ` for "${searchQuery}"`}
-//                     </p>
-//                 </div>
-//             )}
-            
-//             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-//                 {filteredGroups.map((group) => (
-//                     <StudyGroupCard
-//                         key={group.id}
-//                         id={group.id}
-//                         title={group.title}
-//                         description={group.description}
-//                         createdBy={group.createdBy.name}
-//                         createdAt={group.createdAt.toLocaleDateString()}
-//                         ownerId={group.createdById}
-//                         isMember={group.isMember}
-//                     />
-//                 ))}
-//             </div>
-//         </div>
-//     );
-// };
-
-// export default StudyGroupsList;
 
 import { api } from "~/trpc/react";
 import StudyGroupCard from "./StudyGroupCard";
@@ -175,7 +18,7 @@ const StudyGroupsList = ({ ownerId, searchQuery = "" }: StudyGroupsListProps) =>
         return (
             <div className="max-w-7xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {[...Array(6)].map((_, i) => (
+                    {Array.from({ length: 6 }).map((_, i) => (
                         <div key={i} className="bg-black/30 backdrop-blur-sm rounded-xl p-6 border border-purple-500/20 animate-pulse">
                             <div className="h-6 bg-purple-500/20 rounded mb-4"></div>
                             <div className="space-y-2 mb-4">
@@ -232,7 +75,7 @@ const StudyGroupsList = ({ ownerId, searchQuery = "" }: StudyGroupsListProps) =>
             group.description.toLowerCase().includes(searchLower) ||
             group.createdBy.name.toLowerCase().includes(searchLower)
         );
-    }) || [];
+    }) ?? [];
 
     // Empty state - no groups created yet
     if (!groups || groups.length === 0) {
@@ -243,21 +86,9 @@ const StudyGroupsList = ({ ownerId, searchQuery = "" }: StudyGroupsListProps) =>
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-2">No Study Groups Yet</h3>
                 <p className="text-gray-400 mb-6 max-w-md mx-auto">
-                    You haven't created any study groups yet. Create your first group to start collaborating with other learners!
+                    You haven`t created any study groups yet. Create your first group to start collaborating with other learners!
                 </p>
-                <button 
-                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 
-                        text-white font-medium rounded-lg hover:scale-105 transition-all duration-300
-                        flex items-center gap-2 mx-auto"
-                    onClick={() => {
-                        // This should trigger the create modal in the parent component
-                        const createButton = document.querySelector('[data-create-group]') as HTMLButtonElement;
-                        createButton?.click();
-                    }}
-                >
-                    <Plus className="w-5 h-5" />
-                    Create Your First Group
-                </button>
+                
             </div>
         );
     }
@@ -271,14 +102,14 @@ const StudyGroupsList = ({ ownerId, searchQuery = "" }: StudyGroupsListProps) =>
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-2">No Results Found</h3>
                 <p className="text-gray-400 mb-6 max-w-md mx-auto">
-                    No study groups match your search "{searchQuery}". Try different keywords or check your spelling.
+                    No study groups match your search &quot;{searchQuery}&quot;. Try different keywords or check your spelling.
                 </p>
                 <button 
                     onClick={() => {
                         // Clear search - this should be handled by parent component
-                        const searchInput = document.querySelector('input[placeholder*="Search"]') as HTMLInputElement;
+                        const searchInput = document.querySelector('input[placeholder*="Search"]')!;
                         if (searchInput) {
-                            searchInput.value = '';
+                            (searchInput as HTMLInputElement).value = '';
                             searchInput.dispatchEvent(new Event('input', { bubbles: true }));
                         }
                     }}
@@ -294,15 +125,7 @@ const StudyGroupsList = ({ ownerId, searchQuery = "" }: StudyGroupsListProps) =>
     return (
         <div className="max-w-7xl mx-auto">
             {/* Search Results Header */}
-            {searchQuery.trim() && (
-                <div className="mb-6 p-4 bg-black/20 rounded-lg border border-purple-500/20">
-                    <p className="text-gray-300">
-                        Found <span className="text-purple-400 font-semibold">{filteredGroups.length}</span> group
-                        {filteredGroups.length !== 1 ? 's' : ''} matching 
-                        <span className="text-purple-400 font-semibold"> "{searchQuery}"</span>
-                    </p>
-                </div>
-            )}
+           
             
             {/* Groups Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

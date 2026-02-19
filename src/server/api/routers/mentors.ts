@@ -186,16 +186,27 @@ export const mentorsRouter = createTRPCRouter({
                 }
             }
 
+            // Fetch follower count and post count
+            const followerCount = await ctx.db.mentorFollower.count({
+                where: { mentorId: id }
+            });
+
+            const postCount = await ctx.db.insight.count({
+                where: { mentorId: id }
+            });
+
             console.log("✅ Mentor profile found:", {
                 mentorId: profile.id,
                 userName: profile.user.name,
-                mainWork: profile.mainWork
+                mainWork: profile.mainWork,
+                followerCount,
+                postCount
             });
 
             const followedByMe = profile.MentorFollower.length > 0;
 
             return {
-                profileData: { ...profile, followedByMe }                  
+                profileData: { ...profile, followedByMe, followerCount, postCount }                  
             };
         } catch (error) {
             console.error("Error fetching profile details:", error);

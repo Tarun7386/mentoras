@@ -163,7 +163,7 @@ const PostCard: React.FC<PostCardProps> = ({
       cellClassName: "p-5 sm:p-4 bg-black/30 border border-purple-500/20 text-gray-300 text-sm sm:text-base transition-colors hover:bg-purple-500/10 first:font-medium"
     },
     image: {
-      className: "rounded-xl overflow-hidden mb-8 shadow-xl max-w-full h-auto border-2 border-white",
+      className: "rounded-xl overflow-hidden mb-8 shadow-xl max-w-full h-auto ",
       actionsClassNames: {
         stretched: "w-full h-full object-cover",
         withBackground: "p-4 bg-gray-800/50 shadow",
@@ -199,7 +199,7 @@ const PostCard: React.FC<PostCardProps> = ({
   };
 
   return (
-    <div className="bg-gradient-to-b from-gray-900 via-[#300171] to-slate-900 rounded-xl p-4 mb-6 shadow-lg hover:shadow-2xl">
+    <div className="bg-gradient-to-b from-gray-900 via-[#300171] to-slate-900 rounded-xl p-4 mb-6 shadow-lg hover:shadow-2xl mt-5">
       {/* Author Info */}
       <div className="mb-4 flex items-center cursor-pointer" onClick={MentorRedirect}>
         <Image                         

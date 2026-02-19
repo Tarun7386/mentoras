@@ -21,6 +21,8 @@ interface MentorProfilePageProps {
   description: string;
   hashtags: Hashtag[];
   followedByMe: boolean;
+  followerCount: number;
+  postCount: number;
 }
 
 const MentorProfilePage: React.FC<MentorProfilePageProps> = ({
@@ -29,25 +31,37 @@ const MentorProfilePage: React.FC<MentorProfilePageProps> = ({
   profilePic,
   name,
   mainWork,
-  
+
   description,
   hashtags,
-  followedByMe
+  followedByMe,
+  followerCount,
+  postCount,
 }) => {
+  const { data: session } = useSession();
 
-  const {data:session} = useSession()
+  const [activeTab, setActiveTab] = useState<
+    "studyGroups" | "Your Posts" | "reviews" | "AMA"
+  >("studyGroups");
 
- 
-  const [activeTab, setActiveTab] = useState<"studyGroups" | "Your Posts" | "reviews" | "AMA">(
-    "studyGroups"
-  );
-
-  const handleTabClick = (tab: "studyGroups" | "Your Posts" | "reviews" |"AMA") => {
+  const handleTabClick = (
+    tab: "studyGroups" | "Your Posts" | "reviews" | "AMA",
+  ) => {
     setActiveTab(tab);
   };
 
-  const colors = ["bg-purple-900/50", "bg-blue-900/50", "bg-teal-900/50", "bg-green-900/50"];
-  const textColors = ["text-purple-300", "text-blue-300", "text-teal-300", "text-green-300"];
+  const colors = [
+    "bg-purple-900/50",
+    "bg-blue-900/50",
+    "bg-teal-900/50",
+    "bg-green-900/50",
+  ];
+  const textColors = [
+    "text-purple-300",
+    "text-blue-300",
+    "text-teal-300",
+    "text-green-300",
+  ];
 
   return (
     <div className="container mx-auto max-w-5xl p-4">
@@ -74,17 +88,17 @@ const MentorProfilePage: React.FC<MentorProfilePageProps> = ({
             <div className="mt-6 flex justify-between px-4">
               <div className="text-center">
                 <p className="bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-2xl font-bold text-transparent">
-                  NaN
+                  {followerCount}
                 </p>
                 <p className="text-xs text-gray-400">FOLLOWERS</p>
               </div>
               <div className="text-center">
                 <p className="bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-2xl font-bold text-transparent">
-                  NaN
+                  {postCount}
                 </p>
                 <p className="text-xs text-gray-400">POSTS</p>
               </div>
-              
+
               <div className="text-center">
                 <p className="bg-gradient-to-r from-pink-500 to-violet-500 bg-clip-text text-2xl font-bold text-transparent">
                   NaN
@@ -92,9 +106,11 @@ const MentorProfilePage: React.FC<MentorProfilePageProps> = ({
                 <p className="text-xs text-gray-400">RATING</p>
               </div>
             </div>
-            { !(id === session?.user.id) && <div className="mt-6 flex justify-center">
-              <FollowButton isFollowed={followedByMe} mentorId={id}/>
-            </div>}
+            {!(id === session?.user.id) && (
+              <div className="mt-6 flex justify-center">
+                <FollowButton isFollowed={followedByMe} mentorId={id} />
+              </div>
+            )}
           </div>
 
           {/* Right Column */}
@@ -124,30 +140,35 @@ const MentorProfilePage: React.FC<MentorProfilePageProps> = ({
       <div className="mt-8">
         <div className="scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-black/20 overflow-x-auto">
           <div className="flex min-w-max space-x-4 p-4 md:justify-center">
-            {(["studyGroups", "Your Posts", "reviews","AMA"] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => handleTabClick(tab)} // No need to cast to any
-                className={`w-40 rounded-lg px-6 py-3 text-center transition-all duration-200 ${activeTab === tab
-                  ? "bg-gradient-to-r from-pink-600 to-purple-600 text-white"
-                  : "bg-black/30 text-gray-300 hover:bg-black/50"
+            {(["studyGroups", "Your Posts", "reviews", "AMA"] as const).map(
+              (tab) => (
+                <button
+                  key={tab}
+                  onClick={() => handleTabClick(tab)} // No need to cast to any
+                  className={`w-40 rounded-lg px-6 py-3 text-center transition-all duration-200 ${
+                    activeTab === tab
+                      ? "bg-gradient-to-r from-pink-600 to-purple-600 text-white"
+                      : "bg-black/30 text-gray-300 hover:bg-black/50"
                   }`}
-              >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </button>
-            ))}
+                >
+                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                </button>
+              ),
+            )}
           </div>
         </div>
-    
-
 
         {/* Tab Content */}
         <div className="mt-6 px-4">
           <div className="rounded-lg bg-black/20 p-6">
-            {activeTab === "studyGroups" && <StudyGroupsList ownerId={id}/>}
-            {activeTab === "Your Posts" && <MentorPosts mentorId={mentorId}/> }
-            {activeTab === "AMA" && <p> working.... on Ask Me Anything Feature</p>}
-            {activeTab === "reviews" && <p>Reviews appear here (still working on this feature)</p>}
+            {activeTab === "studyGroups" && <StudyGroupsList ownerId={id} />}
+            {activeTab === "Your Posts" && <MentorPosts mentorId={mentorId} />}
+            {activeTab === "AMA" && (
+              <p> working.... on Ask Me Anything Feature</p>
+            )}
+            {activeTab === "reviews" && (
+              <p>Reviews appear here (still working on this feature)</p>
+            )}
           </div>
         </div>
       </div>

@@ -18,6 +18,8 @@ import {
   Loader,
   Medal,
   Crown,
+  Clock,
+  RefreshCw,
 } from "lucide-react";
 import { api } from "~/trpc/react";
 
@@ -82,6 +84,14 @@ const ChallengeCard = ({
   onSubmit: (id: string) => void;
   onViewLeaderboard: (id: string) => void;
 }) => {
+  // Calculate if challenge duration has passed
+  const isDurationExpired = (() => {
+    const createdDate = new Date(challenge.createdAt);
+    const expiryDate = new Date(createdDate);
+    expiryDate.setDate(expiryDate.getDate() + challenge.durationDays);
+    return new Date() > expiryDate;
+  })();
+
   const getDifficultyColor = (d: string) =>
     d === "Easy"
       ? "bg-green-500/20 text-green-400 border-green-500/30"
@@ -157,14 +167,28 @@ const ChallengeCard = ({
           </div>
           <div className="text-center">
             <Trophy className="mx-auto mb-1 h-4 w-4 text-yellow-400" />
-            <div
-              className={`text-sm font-semibold ${getCompletionColor(
-                challenge.completionRate ?? 0,
-              )}`}
-            >
-              {challenge.completionRate ?? 0}%
-            </div>
-            <div className="text-xs text-gray-400">Success</div>
+            {challenge.completionRate && challenge.completionRate > 0 ? (
+              <>
+                <div
+                  className={`text-sm font-semibold ${getCompletionColor(
+                    challenge.completionRate,
+                  )}`}
+                >
+                  {challenge.completionRate}%
+                </div>
+                <div className="text-xs text-gray-400">Success</div>
+              </>
+            ) : challenge.participants && challenge.participants > 0 ? (
+              <>
+                <div className="text-sm font-semibold text-orange-400">⏳</div>
+                <div className="text-xs text-gray-400">Pending Review</div>
+              </>
+            ) : (
+              <>
+                <div className="text-sm font-semibold text-blue-400">—</div>
+                <div className="text-xs text-gray-400">No Submissions</div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -193,13 +217,14 @@ const ChallengeCard = ({
               <PlayCircle className="h-3 w-3" />
               Join Challenge
             </button>
-          ) : hasSubmitted ? (
+          ) : isDurationExpired ? (
             <button
               disabled
-              className="flex cursor-not-allowed items-center justify-center gap-1 rounded-lg border border-green-500/30 bg-green-900/50 px-3 py-2 text-xs font-medium text-green-400"
+              className="flex cursor-not-allowed items-center justify-center gap-1 rounded-lg border border-gray-600 bg-gray-900/50 px-3 py-2 text-xs font-medium text-gray-400"
+              title="Challenge duration period has ended"
             >
-              <CheckCircle className="h-3 w-3" />
-              Submitted
+              <Clock className="h-3 w-3" />
+              Duration Ended
             </button>
           ) : (
             <button
@@ -208,6 +233,7 @@ const ChallengeCard = ({
             >
               <PlayCircle className="h-3 w-3" />
               Submit Solution
+              {hasSubmitted && <CheckCircle className="h-3 w-3" />}
             </button>
           )}
           <button
@@ -230,14 +256,26 @@ const SubmitSolutionModal = ({
   isOpen,
   onClose,
   challengeId,
+  challenge,
 }: {
   isOpen: boolean;
   onClose: () => void;
   challengeId: string | null;
+  challenge?: Challenge | null;
 }) => {
   const editorRef = useRef<EditorJS | null>(null);
   const [imageUrl, setImageUrl] = useState("");
   const [isEditorReady, setIsEditorReady] = useState(false);
+
+  // Calculate if challenge duration has passed
+  const isDurationExpired = challenge
+    ? (() => {
+        const createdDate = new Date(challenge.createdAt);
+        const expiryDate = new Date(createdDate);
+        expiryDate.setDate(expiryDate.getDate() + challenge.durationDays);
+        return new Date() > expiryDate;
+      })()
+    : false;
 
   const utils = api.useUtils();
   const submitMut = api.challengeRouter.submitSolution.useMutation({
@@ -403,10 +441,20 @@ const SubmitSolutionModal = ({
             </button>
             <button
               onClick={handleSubmit}
-              disabled={submitMut.isPending || !isEditorReady}
+              disabled={
+                submitMut.isPending || !isEditorReady || isDurationExpired
+              }
               className="flex-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-3 font-medium text-white transition-all duration-300 hover:scale-105 hover:from-emerald-700 hover:to-teal-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+              title={
+                isDurationExpired ? "Challenge duration period has ended" : ""
+              }
             >
-              {submitMut.isPending ? (
+              {isDurationExpired ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  Duration Ended
+                </span>
+              ) : submitMut.isPending ? (
                 <span className="flex items-center justify-center gap-2">
                   <Loader className="h-4 w-4 animate-spin" />
                   Submitting...
@@ -829,8 +877,15 @@ export default function DailyChallengesPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
 
-  /* fetch live challenges */
-  const { data: raw = [], isLoading } = api.challengeRouter.getAll.useQuery();
+  /* fetch live challenges with auto-refetch every 10 seconds */
+  const {
+    data: raw = [],
+    isLoading,
+    refetch: refetchChallenges,
+  } = api.challengeRouter.getAll.useQuery(undefined, {
+    refetchInterval: 5000, // Refetch every 5 seconds (more frequent)
+    refetchIntervalInBackground: true, // Continue refetching even when tab is not focused
+  });
 
   /* fetch user participations */
   const { data: participations = [] } =
@@ -846,11 +901,45 @@ export default function DailyChallengesPage() {
   /* utils for cache invalidation */
   const utils = api.useUtils();
 
+  // Add debug logging to see what's coming from API
+  useEffect(() => {
+    if (raw && raw.length > 0) {
+      const completionRates = (raw as ServerChallenge[]).map((c) => ({
+        id: c.id,
+        title: c.title,
+        completionRate: c.completionRate,
+        participants: c.participants,
+      }));
+      console.log("🔄 Challenges data from API:", completionRates);
+    }
+  }, [raw]);
+
+  // Aggressive refetch when leaderboard modal opens
+  useEffect(() => {
+    if (isLeaderboardModal) {
+      console.log(
+        "📊 Leaderboard opened - invalidating cache and triggering immediate refetch",
+      );
+      void utils.challengeRouter.getAll.invalidate(); // Clear cache to force fresh data
+      void refetchChallenges();
+
+      // Also refetch after 2 seconds to catch any pending updates
+      const timeout = setTimeout(() => {
+        console.log("⏰ Secondary refetch after 2 seconds");
+        void utils.challengeRouter.getAll.invalidate();
+        void refetchChallenges();
+      }, 2000);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [isLeaderboardModal, refetchChallenges, utils]);
+
   /* join challenge mutation */
   const joinMut = api.challengeRouter.joinChallenge.useMutation({
     onSuccess: () => {
       toast.success("Successfully joined challenge! 🎉");
       void utils.challengeRouter.getMyParticipations.invalidate();
+      void utils.challengeRouter.getAll.invalidate(); // Also invalidate challenges to refresh completion rates
     },
     onError: (err) => toast.error(err.message),
   });
@@ -1005,6 +1094,29 @@ export default function DailyChallengesPage() {
               </select>
             </div>
 
+            {/* Refresh button */}
+            <button
+              onClick={async () => {
+                console.log(
+                  "🔄 Manual refresh clicked - invalidating cache and refetching",
+                );
+                toast.info("Refreshing challenges...");
+                await utils.challengeRouter.getAll.invalidate();
+                await refetchChallenges();
+                toast.success(
+                  "✅ Challenges updated with latest success rates",
+                );
+              }}
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-6 py-3 font-medium text-blue-300 transition-all duration-300 hover:border-blue-500/60 hover:bg-blue-500/20 disabled:opacity-50 lg:w-auto"
+              title="Refresh to see latest success rates"
+            >
+              <RefreshCw
+                className={`h-5 w-5 ${isLoading ? "animate-spin" : ""}`}
+              />
+              <span>Refresh</span>
+            </button>
+
             {/* create button - Only show for mentors */}
             {isMentor && (
               <button
@@ -1090,6 +1202,7 @@ export default function DailyChallengesPage() {
           setSelectedChallengeId(null);
         }}
         challengeId={selectedChallengeId}
+        challenge={challenges.find((c) => c.id === selectedChallengeId) || null}
       />
       <LeaderboardModal
         isOpen={isLeaderboardModal}

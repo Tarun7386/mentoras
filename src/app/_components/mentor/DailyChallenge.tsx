@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "~/trpc/react";
 import { toast, ToastContainer } from "react-toastify";
@@ -68,6 +68,8 @@ const ChallengeCard = ({
   onReviewClick: (id: string) => void;
   onLeaderboardClick: (id: string) => void;
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case "Easy":
@@ -88,9 +90,11 @@ const ChallengeCard = ({
   };
 
   return (
-    <div className="group transform-gpu overflow-hidden rounded-xl border border-purple-500/20 bg-gradient-to-br from-gray-900/50 via-[#1a0b2e]/30 to-gray-900/50 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02] hover:border-purple-500/40 hover:shadow-xl hover:shadow-purple-500/10">
+    <div
+      className={`group relative transform-gpu overflow-hidden rounded-xl border border-purple-500/20 bg-gradient-to-br from-gray-900/50 via-[#1a0b2e]/30 to-gray-900/50 backdrop-blur-sm transition-all duration-500 ${isExpanded ? "shadow-2xl shadow-purple-500/20 ring-2 ring-purple-500/50" : ""}`}
+    >
       {/* Header */}
-      <div className="p-6 pb-4">
+      <div className="overflow-hidden rounded-xl p-6 pb-4">
         <div className="mb-3 flex items-start justify-between">
           <div className="flex items-center gap-2">
             <div className="rounded-lg bg-purple-500/20 p-2">
@@ -114,12 +118,24 @@ const ChallengeCard = ({
           {challenge.title}
         </h3>
 
-        <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-gray-300">
-          {challenge.description}
-        </p>
+        <div className="mb-4">
+          <p
+            className={`text-sm leading-relaxed text-gray-300 transition-all duration-500 ${isExpanded ? "" : "line-clamp-3"}`}
+          >
+            {challenge.description}
+          </p>
+          {challenge.description.length > 150 && (
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="mt-2 text-xs font-semibold text-purple-400 transition-colors hover:text-purple-300"
+            >
+              {isExpanded ? "Read Less" : "Read More"}
+            </button>
+          )}
+        </div>
 
         {/* Tags */}
-        <div className="mb-4 flex flex-wrap gap-1">
+        <div className="flex flex-wrap">
           {challenge.tags.slice(0, 3).map((tag, index) => (
             <span
               key={index}
@@ -150,12 +166,21 @@ const ChallengeCard = ({
           </div>
           <div className="text-center">
             <Trophy className="mx-auto mb-1 h-4 w-4 text-yellow-400" />
-            <div
-              className={`text-sm font-semibold ${getCompletionColor(challenge.completionRate ?? 0)}`}
-            >
-              {challenge.completionRate}%
-            </div>
-            <div className="text-xs text-gray-400">Success</div>
+            {challenge.participants && challenge.participants > 0 ? (
+              <>
+                <div
+                  className={`text-sm font-semibold ${getCompletionColor(challenge.completionRate ?? 0)}`}
+                >
+                  {challenge.completionRate}%
+                </div>
+                <div className="text-xs text-gray-400">Success</div>
+              </>
+            ) : (
+              <>
+                <div className="text-sm font-semibold text-blue-400">—</div>
+                <div className="text-xs text-gray-400">Not Started</div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -225,6 +250,19 @@ const CreateChallengeModal = ({
     difficulty: "Medium",
   });
 
+  // Reset form when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setFormData({
+        title: "",
+        durationDays: "",
+        description: "",
+        category: "",
+        difficulty: "Medium",
+      });
+    }
+  }, [isOpen]);
+
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -263,7 +301,7 @@ const CreateChallengeModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="animate-in zoom-in-50 w-full max-w-2xl rounded-xl border border-purple-500/20 bg-gradient-to-b from-gray-900 via-[#300171] to-slate-900 shadow-xl shadow-purple-500/10">
+      <div className="animate-in zoom-in-50 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-purple-500/20 bg-gradient-to-b from-gray-900 via-[#300171] to-slate-900 shadow-xl shadow-purple-500/10">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-purple-500/20 p-6">
           <div className="flex items-center gap-3">
@@ -441,18 +479,19 @@ const LeaderboardModal = ({
   onClose: () => void;
   challengeId: string | null;
 }) => {
-  const { data: leaderboard = [], isLoading } = api.challengeRouter.getLeaderboard.useQuery(
-    { challengeId: challengeId! },
-    { enabled: !!challengeId && isOpen }
-  );
+  const { data: leaderboard = [], isLoading } =
+    api.challengeRouter.getLeaderboard.useQuery(
+      { challengeId: challengeId! },
+      { enabled: !!challengeId && isOpen },
+    );
 
   // Debug: Log leaderboard data
-  console.log('👨‍🏫 MENTOR Leaderboard data:', leaderboard);
-  console.log('👨‍🏫 MENTOR First entry full data:', leaderboard[0]);
+  console.log("👨‍🏫 MENTOR Leaderboard data:", leaderboard);
+  console.log("👨‍🏫 MENTOR First entry full data:", leaderboard[0]);
   if (leaderboard.length > 0) {
-    console.log('👨‍🏫 MENTOR Sample user ID:', leaderboard[0]?.userId);
-    console.log('👨‍🏫 MENTOR Sample image URL:', leaderboard[0]?.image);
-    console.log('👨‍🏫 MENTOR Sample name:', leaderboard[0]?.name);
+    console.log("👨‍🏫 MENTOR Sample user ID:", leaderboard[0]?.userId);
+    console.log("👨‍🏫 MENTOR Sample image URL:", leaderboard[0]?.image);
+    console.log("👨‍🏫 MENTOR Sample name:", leaderboard[0]?.name);
   }
 
   if (!isOpen) return null;
@@ -473,7 +512,7 @@ const LeaderboardModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-purple-500/30 bg-gradient-to-br from-gray-900 via-[#1a0b2e] to-gray-900 p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-purple-500/30 bg-gradient-to-br from-gray-900 via-[#1a0b2e] to-gray-900 p-6 shadow-2xl">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Trophy className="h-8 w-8 text-yellow-400" />
@@ -498,7 +537,8 @@ const LeaderboardModal = ({
             <Trophy className="mx-auto mb-3 h-12 w-12 text-gray-400" />
             <p className="text-gray-300">No scores yet</p>
             <p className="mt-2 text-sm text-gray-400">
-              Complete the challenge and get scored by mentors to appear on the leaderboard
+              Complete the challenge and get scored by mentors to appear on the
+              leaderboard
             </p>
           </div>
         ) : (
@@ -527,15 +567,27 @@ const LeaderboardModal = ({
                           alt={entry.name ?? "User"}
                           className="h-12 w-12 rounded-full object-cover"
                           onLoad={(_e) => {
-                            console.log('✅ MENTOR Image loaded successfully:', entry.name, '| URL:', entry.image);
+                            console.log(
+                              "✅ MENTOR Image loaded successfully:",
+                              entry.name,
+                              "| URL:",
+                              entry.image,
+                            );
                           }}
                           onError={(e) => {
-                            console.log('❌ MENTOR Image failed to load:', entry.name, '| URL:', entry.image);
+                            console.log(
+                              "❌ MENTOR Image failed to load:",
+                              entry.name,
+                              "| URL:",
+                              entry.image,
+                            );
                             // Hide broken image
-                            (e.target as HTMLImageElement).style.display = 'none';
+                            (e.target as HTMLImageElement).style.display =
+                              "none";
                             // Show fallback
-                            const fallback = (e.target as HTMLImageElement).nextElementSibling as HTMLElement;
-                            if (fallback) fallback.style.display = 'flex';
+                            const fallback = (e.target as HTMLImageElement)
+                              .nextElementSibling as HTMLElement;
+                            if (fallback) fallback.style.display = "flex";
                           }}
                         />
                         <div className="hidden h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-lg font-bold text-white">
@@ -558,7 +610,9 @@ const LeaderboardModal = ({
 
                 {/* Score */}
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-white">{entry.score}%</p>
+                  <p className="text-2xl font-bold text-white">
+                    {entry.score}%
+                  </p>
                   <p className="text-xs text-gray-400">Score</p>
                 </div>
               </div>
@@ -578,7 +632,9 @@ function DailyChallengesPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
   const [isLeaderboardModal, setLeaderboardModal] = useState(false);
-  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(
+    null,
+  );
 
   const { data: rawChallenges = [], isLoading } =
     api.challengeRouter.getAll.useQuery();

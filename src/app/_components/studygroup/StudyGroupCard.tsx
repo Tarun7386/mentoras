@@ -656,10 +656,7 @@ const StudyGroupCard: React.FC<StudyGroupCardProps> = ({
                                 <User className="w-3 h-3 flex-shrink-0" />
                                 <span className="truncate">{createdBy}</span>
                             </div>
-                            <div className="text-xs text-gray-500 flex items-center gap-1">
-                                <Clock className="w-3 h-3 flex-shrink-0" />
-                                <span>{formatDate(createdAt)}</span>
-                            </div>
+                            
                         </div>
                     </div>
                 </div>

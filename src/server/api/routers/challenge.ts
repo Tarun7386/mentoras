@@ -40,12 +40,24 @@ export const challengeRouter = createTRPCRouter({
       category: z.string().optional(),
     }).optional())
     .query(async ({ ctx }) => {
-      return ctx.db.challenge.findMany({
-        include: {
-          _count: { select: { participants: true } },
-        },
-        orderBy: { createdAt: "desc" },
-      });
+      try {
+        const challenges = await ctx.db.challenge.findMany({
+          include: {
+            _count: { select: { participants: true, submissions: true } },
+          },
+          orderBy: { createdAt: "desc" },
+        });
+
+        // Calculate completion rate and format response
+        return challenges.map((challenge) => ({
+          ...challenge,
+          participants: challenge._count?.participants ?? 0,
+          completionRate: challenge.completionRate ?? 0,
+        }));
+      } catch (error) {
+        console.error("Error fetching challenges:", error);
+        throw new Error("Failed to fetch challenges");
+      }
     }),
 
   getSubmissions: protectedProcedure
@@ -92,7 +104,7 @@ export const challengeRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const submission = await ctx.db.challengeSubmission.findUnique({
         where: { id: input.submissionId },
-        include: { challenge: { select: { mentorId: true } } },
+        include: { challenge: { select: { mentorId: true, id: true } } },
       });
 
       if (!submission) {
@@ -108,13 +120,41 @@ export const challengeRouter = createTRPCRouter({
         throw new Error("Unauthorized to score submissions");
       }
 
-      return ctx.db.challengeSubmission.update({
+      // Update submission with score
+      await ctx.db.challengeSubmission.update({
         where: { id: input.submissionId },
         data: {
           score: input.score,
           mentorId: mentor.id,
           scoredAt: new Date(),
         },
+      });
+
+      // Calculate new completion rate for the challenge
+      const totalSubmissions = await ctx.db.challengeSubmission.count({
+        where: { challengeId: submission.challenge.id },
+      });
+
+      const scoredSubmissions = await ctx.db.challengeSubmission.count({
+        where: { 
+          challengeId: submission.challenge.id,
+          score: { not: null },
+        },
+      });
+
+      const completionRate = totalSubmissions > 0 
+        ? Math.round((scoredSubmissions / totalSubmissions) * 100)
+        : 0;
+
+      // Update challenge with new completion rate
+      await ctx.db.challenge.update({
+        where: { id: submission.challenge.id },
+        data: { completionRate },
+      });
+
+      // Return updated submission
+      return ctx.db.challengeSubmission.findUnique({
+        where: { id: input.submissionId },
         include: {
           submittedBy: { select: { name: true, image: true } },
         },
